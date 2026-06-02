@@ -16,8 +16,9 @@ Scanner de vulnerabilidades na camada de aplicação web.
 docker-compose up --build
 ```
 
-A API estará disponível em: `http://localhost:8000`  
-Documentação interativa: `http://localhost:8000/docs`
+- API: `http://localhost:8000`
+- Documentação interativa: `http://localhost:8000/docs`
+- Interface web: `http://localhost:3000`
 
 ---
 
@@ -28,6 +29,43 @@ cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
+
+---
+
+## 🖥️ Como rodar o frontend
+
+### Opção recomendada: Docker
+
+O frontend utiliza Nginx e encaminha automaticamente as requisições da interface para a API.
+
+1. Instale e abra o [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+2. Na pasta raiz do projeto, execute:
+
+```bash
+docker compose up --build
+```
+
+3. Aguarde a inicialização dos serviços `frontend` e `backend`.
+4. Acesse a interface em: `http://localhost:3000`
+5. Informe uma URL pública, como `https://example.com`, e clique em **Analisar agora**.
+
+Para encerrar os serviços:
+
+```bash
+docker compose down
+```
+
+### Sem Docker
+
+O frontend é estático e pode ser servido com o Python:
+
+```bash
+python -m http.server 3000 --directory frontend
+```
+
+Depois, acesse: `http://localhost:3000`
+
+> Para executar análises sem Docker, também é necessário iniciar o backend separadamente e configurar um proxy local para `/api`.
 
 ---
 
@@ -109,6 +147,12 @@ web-vulnerability-scanner/
 │   ├── tests/
 │   │   └── test_scanner.py  # Testes automatizados
 │   ├── requirements.txt
+│   └── Dockerfile
+├── frontend/
+│   ├── index.html           # Interface principal
+│   ├── styles.css           # Estilos e responsividade
+│   ├── app.js               # Integração com a API
+│   ├── nginx.conf           # Proxy reverso para o backend
 │   └── Dockerfile
 ├── docker-compose.yml
 └── README.md

@@ -26,7 +26,7 @@ def check_cookies(headers) -> list[CheckResult]:
     if not cookies:
         results.append(CheckResult(
             item="Cookies",
-            descricao="Nenhum cookie foi identificado na resposta.",
+            descricao="O site não enviou cookies nesta resposta. Não há configurações de cookies para revisar neste acesso.",
             status=CheckStatus.OK,
             risco=None,
             recomendacao=None,
@@ -38,35 +38,35 @@ def check_cookies(headers) -> list[CheckResult]:
 
         if not cookie["http_only"]:
             results.append(CheckResult(
-                item=f"Cookie '{name}' — HttpOnly ausente",
-                descricao=f"O cookie '{name}' pode ser acessado via JavaScript, vulnerável a XSS.",
+                item=f"Cookie '{name}' acessível por scripts (HttpOnly)",
+                descricao=f"O cookie '{name}' pode ser lido por códigos executados na página. Se houver um script malicioso, informações do usuário podem ficar expostas.",
                 status=CheckStatus.FALHOU,
                 risco=RiskLevel.ALTO,
-                recomendacao=f"Adicione a flag HttpOnly: Set-Cookie: {name}=valor; HttpOnly",
+                recomendacao=f"Adicione a flag HttpOnly para impedir a leitura do cookie por scripts: Set-Cookie: {name}=valor; HttpOnly",
             ))
 
         if not cookie["secure"]:
             results.append(CheckResult(
-                item=f"Cookie '{name}' — Secure ausente",
-                descricao=f"O cookie '{name}' pode ser transmitido via HTTP sem criptografia.",
+                item=f"Cookie '{name}' enviado sem proteção (Secure)",
+                descricao=f"O cookie '{name}' também pode ser enviado por uma conexão HTTP sem criptografia.",
                 status=CheckStatus.FALHOU,
                 risco=RiskLevel.ALTO,
-                recomendacao=f"Adicione a flag Secure: Set-Cookie: {name}=valor; Secure",
+                recomendacao=f"Adicione a flag Secure para enviar o cookie somente por HTTPS: Set-Cookie: {name}=valor; Secure",
             ))
 
         if not cookie["samesite"]:
             results.append(CheckResult(
-                item=f"Cookie '{name}' — SameSite ausente",
-                descricao=f"O cookie '{name}' está vulnerável a ataques CSRF.",
+                item=f"Cookie '{name}' aceito por outros sites (SameSite)",
+                descricao=f"O cookie '{name}' não limita solicitações iniciadas por outros sites. Isso pode permitir ações indesejadas em nome do usuário.",
                 status=CheckStatus.FALHOU,
                 risco=RiskLevel.MEDIO,
-                recomendacao=f"Adicione SameSite: Set-Cookie: {name}=valor; SameSite=Strict",
+                recomendacao=f"Adicione SameSite para limitar solicitações externas: Set-Cookie: {name}=valor; SameSite=Strict",
             ))
 
         if cookie["http_only"] and cookie["secure"] and cookie["samesite"]:
             results.append(CheckResult(
                 item=f"Cookie '{name}'",
-                descricao=f"O cookie '{name}' está configurado corretamente com HttpOnly, Secure e SameSite.",
+                descricao=f"O cookie '{name}' possui as proteções recomendadas: acesso restrito a scripts, envio por HTTPS e limite para solicitações externas.",
                 status=CheckStatus.OK,
                 risco=None,
                 recomendacao=None,

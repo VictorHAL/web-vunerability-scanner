@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Analise rapidamente a configuração de segurança de uma aplicação web."
+    />
+    <title>Sentinel Web Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="site-header shell">
+      <a class="brand" href="#" aria-label="Sentinel início">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 19 6v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z" />
+            <path d="m9.3 12 1.8 1.8 3.9-4" />
+          </svg>
+        </span>
+        <span>sentinel<span class="brand-dot">.</span></span>
+      </a>
+    </header>
+
+    <main>
+      <section class="hero shell">
+        <h1>Veja o que seu site<br /><span class="exposure-text" data-text="deixa exposto.">deixa exposto.<span class="magnifier" aria-hidden="true"></span></span></h1>
+        <p class="hero-copy">
+          Analise qualquer site em segundos e descubra se ele é confiável.
+        </p>
+
+        <form class="scan-form" id="scan-form">
+          <label class="url-field">
+            <span class="field-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2" />
+                <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2" />
+              </svg>
+            </span>
+            <span class="sr-only">URL para análise</span>
+            <input
+              id="url-input"
+              name="url"
+              type="text"
+              inputmode="url"
+              autocomplete="url"
+              placeholder="https://seusite.com.br"
+              aria-describedby="form-hint"
+              required
+            />
+          </label>
+          <button class="scan-button" id="scan-button" type="submit">
+            <span class="button-label">Analisar agora</span>
+            <span class="button-spinner" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h13" />
+              <path d="m14 8 4 4-4 4" />
+            </svg>
+          </button>
+        </form>
+        <p class="form-hint" id="form-hint">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 19 6v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z" />
+          </svg>
+          Nenhum dado sensível é armazenado durante a análise.
+        </p>
+
+        <div class="scan-progress" id="scan-progress" aria-live="polite">
+          <div class="progress-head">
+            <span>Executando diagnóstico</span>
+            <strong id="progress-value">0%</strong>
+          </div>
+          <div class="progress-track"><span id="progress-bar"></span></div>
+          <p id="progress-label">Iniciando conexão segura...</p>
+        </div>
+
+        <div class="error-card" id="error-card" role="alert">
+          <div class="error-icon">!</div>
+          <div>
+            <strong>Não foi possível concluir a análise</strong>
+            <p id="error-message">Confira a URL informada e tente novamente.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust-strip">
+        <div class="shell trust-grid">
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z" /><path d="m9.3 12 1.8 1.8 3.9-4" /></svg>
+            <span><strong>Análise segura</strong><small>Proteção contra SSRF</small></span>
+          </div>
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 2" /></svg>
+            <span><strong>Resultado rápido</strong><small>Diagnóstico em segundos</small></span>
+          </div>
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5" /><path d="M4 19h16" /><path d="m7 15 4-4 3 2 5-6" /></svg>
+            <span><strong>Score objetivo</strong><small>Riscos priorizados</small></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="results shell" id="results" aria-live="polite">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">relatório de segurança</span>
+            <h2>Resultado da análise</h2>
+            <a class="scanned-url" id="scanned-url" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2" /><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2" /></svg>
+              <span id="scanned-url-text"></span>
+              <svg class="external-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6" /><path d="M10 14 20 4" /><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5" /></svg>
+            </a>
+          </div>
+          <button class="new-scan" id="new-scan" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 5v6h-6" /></svg>
+            Nova análise
+          </button>
+        </div>
+
+        <div class="overview-grid">
+          <article class="score-card card">
+            <div class="score-ring" id="score-ring">
+              <div class="score-inner">
+                <strong id="score-number">0</strong>
+                <span>/100</span>
+              </div>
+            </div>
+            <div class="score-details">
+              <span class="score-label" id="score-label">Calculando nível</span>
+              <h3 id="score-title">Postura de segurança</h3>
+              <p id="score-description">Resumo da configuração encontrada no domínio analisado.</p>
+            </div>
+          </article>
+
+          <article class="metric-card card">
+            <div class="metric-heading">
+              <span class="metric-kicker">Validações</span>
+              <span class="metric-status success">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 12 3 3 6-6" /></svg>
+                aprovados
+              </span>
+            </div>
+            <div class="metric-content">
+              <div class="metric-value"><strong id="passed-count">0</strong><small id="passed-total">/ 0</small></div>
+              <span>Pontos aprovados</span>
+              <div class="metric-progress"><span id="passed-progress"></span></div>
+              <small class="metric-note" id="passed-detail">0% das verificações passaram</small>
+            </div>
+          </article>
+
+          <article class="metric-card card">
+            <div class="metric-heading">
+              <span class="metric-kicker">Prioridades</span>
+              <span class="metric-status danger">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4.5" /><path d="M12 15.8h.01" /><circle cx="12" cy="12" r="7.5" /></svg>
+                revisar
+              </span>
+            </div>
+            <div class="metric-content">
+              <strong id="failed-count">0</strong>
+              <span>Pontos para corrigir</span>
+              <div class="risk-summary" id="risk-summary"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="details-layout">
+          <div>
+            <div class="list-heading">
+              <div>
+                <span class="section-kicker">diagnóstico detalhado</span>
+                <h2>Pontos verificados</h2>
+              </div>
+              <span class="check-total" id="check-total">0 verificações</span>
+            </div>
+            <div class="checks-list" id="checks-list"></div>
+          </div>
+
+          <aside class="sidebar">
+            <article class="side-card card">
+              <span class="side-card-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z" /><path d="M12 9v4" /><path d="M12 16h.01" /></svg>
+              </span>
+              <h3>Priorize riscos altos</h3>
+              <p>Comece pelos itens críticos. Eles representam os vetores com maior impacto potencial.</p>
+            </article>
+            <article class="side-card card">
+              <span class="side-card-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6" /><path d="M10 14 20 4" /><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5" /></svg>
+              </span>
+              <h3>Melhoria contínua</h3>
+              <p>Corrija os alertas e execute uma nova análise para acompanhar a evolução do score.</p>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer shell">
+      <a class="brand footer-brand" href="#" aria-label="Sentinel início">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 19 6v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z" />
+            <path d="m9.3 12 1.8 1.8 3.9-4" />
+          </svg>
+        </span>
+        <span>sentinel<span class="brand-dot">.</span></span>
+      </a>
+      <span class="footer-caption">Web Vulnerability Scanner</span>
+    </footer>
+
+    <template id="check-template">
+      <article class="check-card card">
+        <button class="check-summary" type="button" aria-expanded="false">
+          <span class="check-status-icon"></span>
+          <span class="check-main">
+            <strong class="check-name"></strong>
+            <small class="check-description"></small>
+          </span>
+          <span class="risk-badge"></span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 10 3 3 3-3" /></svg>
+        </button>
+        <div class="check-recommendation">
+          <div>
+            <strong>Como corrigir na prática</strong>
+            <p></p>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

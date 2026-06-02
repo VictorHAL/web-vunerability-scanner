@@ -15,6 +15,15 @@ BLOCKED_HOSTS = {"localhost", "127.0.0.1", "0.0.0.0", "::1"}
 TIMEOUT = 10.0
 
 
+async def _fetch_response(client: httpx.AsyncClient, url: str) -> httpx.Response:
+    try:
+        return await client.get(url)
+    except httpx.RemoteProtocolError as error:
+        if "multiple Transfer-Encoding headers" not in str(error):
+            raise
+        return await client.head(url)
+
+
 def _validate_url(url: str):
     """Bloqueia requisições para hosts internos (prevenção de SSRF)."""
     from urllib.parse import urlparse
@@ -22,7 +31,7 @@ def _validate_url(url: str):
     if host in BLOCKED_HOSTS or host.startswith("192.168.") or host.startswith("10."):
         raise HTTPException(
             status_code=400,
-            detail="URL interna não permitida por razões de segurança (SSRF prevention).",
+            detail="URL interna não permitida por razões de segurança (prevenção contra SSRF).",
         )
 
 
@@ -35,11 +44,16 @@ async def scan(request: ScanRequest):
         async with httpx.AsyncClient(
             follow_redirects=True,
             timeout=TIMEOUT,
-            verify=False,  # permite scanear sites com cert expirado
+            verify=False,  # permite escanear sites com certificado expirado
         ) as client:
-            response = await client.get(url)
+            response = await _fetch_response(client, url)
     except httpx.TimeoutException:
         raise HTTPException(status_code=408, detail="Timeout ao acessar a URL alvo.")
+    except httpx.RemoteProtocolError:
+        raise HTTPException(
+            status_code=400,
+            detail="O servidor analisado retornou uma resposta HTTP incompatível. Tente novamente mais tarde.",
+        )
     except httpx.RequestError as e:
         raise HTTPException(status_code=400, detail=f"Erro ao acessar a URL: {str(e)}")
 
