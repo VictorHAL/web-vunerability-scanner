@@ -46,7 +46,7 @@ async def scan(request: ScanRequest):
     checks = []
     checks.append(check_https(url))
     checks.extend(check_security_headers(dict(response.headers)))
-    checks.extend(check_cookies(response.cookies))
+    checks.extend(check_cookies(response.headers))
 
     score = calculate_score(checks)
     passou = sum(1 for c in checks if c.status == CheckStatus.OK)
